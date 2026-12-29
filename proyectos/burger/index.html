@@ -51,7 +51,7 @@ st.start(t=>{
  title("¿QUÉ LLEVA","NUESTRA BURGER?",0,q0(1)-.1);lab.forEach(l=>title(...l));title("LISTA","PARA TI",q0(5),q0(6)-.05);title("LA ESQUINA","TE ESPERAMOS",q0(6),99);
  const q=C.C.find(q=>t>=q.start-.05&&t<q.end+.35);
  if(q){const ws=q.text.split(" "),tot=ws.reduce((n,x)=>n+x.length+1,0);c.font="900 54px Reel";const gap=16,wd=ws.map(x=>c.measureText(x).width),lines=[[]];let lw=0;ws.forEach((x,i)=>{if(lw+wd[i]>760){lines.push([]);lw=0}lines.at(-1).push(i);lw+=wd[i]+gap});
-  let n=0;const at=ws.map(x=>{const r=q.start+(q.end-q.start)*n/tot;n+=x.length+1;return r});
+  let n=0;const at=q.at;
   lines.forEach((ln,j)=>{let x=W/2-(ln.reduce((s,i)=>s+wd[i],0)+gap*(ln.length-1))/2;ln.forEach(i=>{const on=t>=at[i],cur=on&&t<(at[i+1]??q.end);text(ws[i],x+wd[i]/2,1500+j*72,{size:54,color:cur?"#ffc233":"#ffffff",alpha:on?1:.35,shadowBlur:14,role:"caption"});x+=wd[i]+gap})})}
 });
 </script></body></html>
