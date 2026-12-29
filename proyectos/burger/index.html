@@ -1,0 +1,57 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>La Esquina · Hamburguesa</title>
+<style>@font-face{font-family:Reel;src:url(Inter-Black.otf)}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body><script type="module">
+import {ExplainerStage} from "/core/runtime/stage.js";
+import {createThreeStage,THREE as T} from "/core/runtime/three-helpers.js";
+import {clamp,lerp,smoothstep,createRng,noise2D,Easing} from "/core/runtime/motion.js";
+await document.fonts.load('900 80px Reel');
+const C=await (await fetch("t.json")).json(),q0=i=>C.C[i].start;
+const st=new ExplainerStage({id:"burger",title:document.title,duration:C.D,fps:30,bg:"#0F5C55"});
+const w=createThreeStage(st,{alpha:false,background:"#12665d",shadows:true,fov:32,skyLight:0xfff3dc,groundLight:0x6b3a1c,hemiIntensity:1.5,keyIntensity:3.4,keyColor:0xfff0d6,keyPos:[5,11,7],rimColor:0xffb45a,rimIntensity:40,fillColor:0xffe2b8,fillIntensity:20,exposure:1.05});
+const {scene,camera}=w,rng=createRng(7),k=w.lights.key.shadow;k.mapSize.set(2048,2048);Object.assign(k.camera,{left:-6,right:6,top:8,bottom:-6});k.radius=5;k.bias=-.0006;k.normalBias=.03;scene.environmentIntensity=.25;
+const M=(c,r=.6,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:r,...o});
+const add=(g,geo,m)=>{const x=new T.Mesh(geo,m);x.castShadow=x.receiveShadow=true;g.add(x);return x};
+const floor=add(scene,new T.PlaneGeometry(80,80),M("#12665d",.95));floor.rotation.x=-Math.PI/2;floor.position.y=-.45;scene.fog=new T.Fog("#12665d",22,42);
+const board=add(scene,new T.CylinderGeometry(2.9,2.8,.4,96),M("#a9683a",.6));board.position.y=-.22;add(scene,new T.TorusGeometry(2.86,.05,12,96),M("#7c4524")).rotation.x=Math.PI/2;
+const lathe=p=>new T.LatheGeometry(new T.SplineCurve(p.map(a=>new T.Vector2(...a))).getPoints(48),96);
+const bunM=M("#d98a35",.42,{clearcoat:.35,clearcoatRoughness:.4}),crumb=M("#f6dfae",.9);
+const G=[...Array(6)].map(()=>{const g=new T.Group();scene.add(g);return g});
+// 0 pan inferior
+add(G[0],lathe([[0,0],[1.6,0],[1.86,.14],[1.9,.34],[1.8,.5]]),bunM);add(G[0],new T.CylinderGeometry(1.8,1.8,.06,96),crumb).position.y=.49;
+// 1 carne
+{const g=new T.CylinderGeometry(1.9,1.9,.46,120,8);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,z),a=Math.atan2(z,x);const n=noise2D(Math.cos(a)*7+y*6,Math.sin(a)*7+y*3,5);const s=r>.1?1+(.05*n-.09*Math.pow(Math.abs(y)/.23,3)):1;p.setXYZ(i,x*s,y+.03*noise2D(x*4,z*4,9),z*s)}g.computeVertexNormals();add(G[1],g,M("#6b341b",.75,{clearcoat:.25})).position.y=.23;}
+// 2 queso
+{const g=new T.BoxGeometry(3.45,.09,3.45,50,1,50),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z),d=Math.max(0,r-1.72);p.setY(i,p.getY(i)-Math.min(.62,d*1.15));const q=d>0?(1.72+d*.4)/r:1;p.setX(i,x*q);p.setZ(i,z*q)}g.computeVertexNormals();const m=add(G[2],g,M("#ffb21a",.35,{clearcoat:.5}));m.rotation.y=.35;m.position.y=.05}
+// 3 tomate
+for(let i=0;i<4;i++){const a=i*Math.PI/2+.4,s=new T.Group();s.position.set(Math.cos(a)*.88,.09+i%2*.05,Math.sin(a)*.88);s.rotation.z=.04;G[3].add(s);add(s,new T.CylinderGeometry(.96,.96,.15,64),M("#d62a1c",.25,{clearcoat:.8}));add(s,new T.CylinderGeometry(.84,.84,.16,64),M("#f05a3e",.3,{clearcoat:.6}))}
+// 4 lechuga
+{const g=new T.RingGeometry(.05,2.25,220,24);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z),a=Math.atan2(z,x),e=Math.pow(r/2.25,4);p.setY(i,.12+e*(.17*Math.sin(a*17)+.1*Math.sin(a*29+1)-.14));const s=1+.05*e*Math.sin(a*7);p.setX(i,x*s);p.setZ(i,z*s)}g.computeVertexNormals();add(G[4],g,M("#6cbf32",.5,{side:T.DoubleSide,clearcoat:.3}))}
+// 5 pan superior con sésamo
+{const pr=[[1.8,0],[1.95,.16],[1.9,.5],[1.55,.95],[.9,1.25],[0,1.36]];add(G[5],lathe(pr),bunM);const c=add(G[5],new T.CircleGeometry(1.8,96),crumb);c.rotation.x=Math.PI/2;c.position.y=.01;
+const cv=new T.SplineCurve(pr.map(a=>new T.Vector2(...a))),sg=new T.SphereGeometry(.07,12,10),sm=M("#fff0c9",.6);for(let i=0;i<130;i++){const u=.52+.46*Math.sqrt(rng())*0.999,q=cv.getPoint(1-(1-u)*1.0),t=cv.getTangent(u),a=rng()*6.283;const m=add(G[5],sg,sm);m.position.set(q.x*Math.cos(a),q.y+.015,q.x*Math.sin(a));m.scale.set(1.35,.55,.8);m.lookAt(m.position.x+t.y*Math.cos(a),m.position.y-t.x,m.position.z+t.y*Math.sin(a));m.rotateX(Math.PI/2);m.rotateY(rng()*3)}}
+const rest=[0,.5,.98,1.06,1.16,1.36],land=[q0(1)+.25,q0(2)+.2,q0(3)+.2,q0(4)+.2,q0(4)+.8,q0(5)+.1],X=q0(1)-.65;
+const lab=[["PAN","TOSTADO",q0(1),q0(2)-.05],["CARNE","A LA PLANCHA",q0(2),q0(3)-.05],["QUESO","DERRETIDO",q0(3),q0(4)-.05],["TOMATE","Y LECHUGA",q0(4),q0(5)-.05]];
+const text=(s,x,y,o)=>st.drawText(s,x,y,{family:"Reel",weight:900,align:"center",...o});
+st.start(t=>{
+ const W=st.W,H=st.H,c=st.ctx;c.clearRect(0,0,W,H);
+ G.forEach((g,i)=>{
+  const ex=i*.92+.25+.08*Math.sin(t*2+i);let y,rot=0;
+  const out=X+(5-i)*.07; // vista abierta, luego salen hacia arriba
+  if(t<land[i]-.45){y=lerp(ex,14,Easing.easeInCubic(clamp((t-out)/.45,0,1)));g.visible=t<out+.45||t>land[i]-.45}
+  else{g.visible=true;const u=clamp((t-land[i]+.45)/.45,0,1);y=lerp(9,rest[i],u*u);const b=t-land[i];if(b>0)y=rest[i]+Math.abs(Math.sin(b*9))*.32*Math.exp(-b*6);rot=(1-u)*1.2}
+  // el resto se comprime al recibir una capa
+  let sq=0;for(let j=i;j<6;j++){const b=t-land[j];if(b>0&&b<.6)sq+=Math.sin(b*16)*.09*Math.exp(-b*8)}
+  g.scale.set(1+sq*.35,1-sq,1+sq*.35);g.position.y=y*(1-sq*.4);g.rotation.y=rot;
+ });
+ const h=smoothstep(X,X+.7,t),e=smoothstep(q0(5),q0(5)+1.2,t),a=.25+t*.16+e*.5;
+ const R=lerp(lerp(25,16.5,h),16,e),cy=lerp(lerp(3.9,2.2,h),2.1,e);
+ camera.position.set(Math.sin(a)*R,cy+lerp(lerp(3.2,6.2,h),4.2,e),Math.cos(a)*R);camera.lookAt(0,cy,0);w.render();
+ const pop=s=>{const u=clamp((t-s)/.35,0,1);return Easing.easeOutBack?Easing.easeOutBack(u):u};
+ const title=(l1,l2,s,f,col="#ffc233")=>{if(t<s||t>=f)return;const p=Math.max(.01,pop(s));c.save();c.translate(W/2,400);c.scale(p,p);c.translate(-W/2,-400);text(l1,W/2,390,{size:150,color:"#fff6e2"});text(l2,W/2,500,{size:l2.length>11?92:104,color:col});c.restore()};
+ title("¿QUÉ LLEVA","NUESTRA BURGER?",0,q0(1)-.1);lab.forEach(l=>title(...l));title("LISTA","PARA TI",q0(5),q0(6)-.05);title("LA ESQUINA","TE ESPERAMOS",q0(6),99);
+ const q=C.C.find(q=>t>=q.start-.05&&t<q.end+.35);
+ if(q){const ws=q.text.split(" "),tot=ws.reduce((n,x)=>n+x.length+1,0);c.font="900 54px Reel";const gap=16,wd=ws.map(x=>c.measureText(x).width),lines=[[]];let lw=0;ws.forEach((x,i)=>{if(lw+wd[i]>760){lines.push([]);lw=0}lines.at(-1).push(i);lw+=wd[i]+gap});
+  let n=0;const at=ws.map(x=>{const r=q.start+(q.end-q.start)*n/tot;n+=x.length+1;return r});
+  lines.forEach((ln,j)=>{let x=W/2-(ln.reduce((s,i)=>s+wd[i],0)+gap*(ln.length-1))/2;ln.forEach(i=>{const on=t>=at[i],cur=on&&t<(at[i+1]??q.end);text(ws[i],x+wd[i]/2,1500+j*72,{size:54,color:cur?"#ffc233":"#ffffff",alpha:on?1:.35,shadowBlur:14,role:"caption"});x+=wd[i]+gap})})}
+});
+</script></body></html>
